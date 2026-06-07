@@ -1,0 +1,36 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "commerce-llms-txt-template",
+	"main": "./src/llms-txt-worker/index.ts",
+	"compatibility_date": "2025-10-08",
+	"compatibility_flags": ["nodejs_compat"],
+	"upload_source_maps": true,
+	"observability": {
+		"enabled": true
+	},
+	"assets": {
+		"directory": "./dist/client",
+		"not_found_handling": "single-page-application",
+		"run_worker_first": ["/api", "/api/*", "/llms.txt", "/llms-full.txt"]
+	},
+	"ai": {
+		"binding": "AI"
+	},
+	"kv_namespaces": [
+		{
+			"binding": "ENRICHMENT_CACHE",
+			"id": "2d0027c3c6ab405c85f47e82dd72c7d4"
+		}
+	],
+	"vars": {
+		"MERCHANT_NAME": "My Store",
+		"MERCHANT_DESCRIPTION": "Product catalog powered by Commerce llms.txt",
+		"STORE_CURRENCY": "USD",
+		"SHIPPING_POLICY": "3 to 5 days and up to 17 days",
+		"RETURN_POLICY": "Return & Refund Policy We want you to love every purchase. If something isn’t quite right, we’re here to help. Please review our return guidelines below.  Eligibility for Returns Items may be returned within 30 days of delivery.  Products must be unused, unwashed, and in their original packaging.  For hygiene and safety reasons, certain items (such as personal care products, opened cosmetics, or intimate items) may be non‑returnable unless defective.  Damaged or Incorrect Items If your order arrives damaged, defective, or incorrect, contact us within 7 days of delivery. We will replace the item or issue a refund at no additional cost.  How to Start a Return To begin a return, please contact our support team with:  Your order number  The item(s) you wish to return  A brief description of the issue  We’ll provide a return authorization and instructions.  Return Shipping If the return is due to our error (damaged, defective, wrong item), we cover return shipping.  For all other returns, customers are responsible for return shipping costs.  Refunds Refunds are issued to the original payment method once the returned item is received and inspected.  Please allow 3–7 business days for processing.  Shipping fees are non‑refundable unless the return is due to our error.  Exchanges If you’d like to exchange an item, please contact us. We’ll help you process an exchange or guide you through placing a new order.  Final Sale Items Items marked Final Sale cannot be returned or exchanged.",
+		"SHOPIFY_STORE_DOMAIN": "mcstoreonline.net",
+		"MERCHANT_VERTICAL": "general retail",
+		"ENRICHMENT_CACHE_TTL": "3600",
+		"AI_MODEL": "@cf/google/gemma-4-26b-a4b-it"
+	}
+}
