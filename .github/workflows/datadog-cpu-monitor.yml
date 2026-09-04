@@ -1,0 +1,51 @@
+name: Create/Update Datadog CPU Monitor
+
+on:
+  schedule:
+    # Run daily at 8 AM UTC
+    - cron: '0 8 * * *'
+  workflow_dispatch:  # Allow manual triggering
+
+jobs:
+  create-cpu-monitor:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Create CPU Usage Monitor in Datadog
+        run: |
+          curl -X POST "https://api.datadoghq.com/api/v1/monitor" \
+            -H "DD-API-KEY: ${{ secrets.DATADOG_API_KEY }}" \
+            -H "DD-APPLICATION-KEY: ${{ secrets.DATADOG_APP_KEY }}" \
+            -H "Content-Type: application/json" \
+            -d '{
+              "type": "metric alert",
+              "query": "avg:system.cpu.user{*}",
+              "name": "Commerce - CPU Usage Alert",
+              "message": "CPU usage is high on Commerce. Alert to @kmblueman@icloud.com",
+              "tags": ["cpu", "alert", "commerce"],
+              "options": {
+                "thresholds": {
+                  "critical": 80,
+                  "warning": 60
+                },
+                "notify_no_data": false,
+                "require_full_window": false,
+                "evaluation_delay": 60,
+                "timeout_h": 24
+              },
+              "notification_preset_name": "show_all"
+            }'
+      
+      - name: Workflow Status
+        if: success()
+        run: echo "✅ CPU Monitor created/updated successfully in Datadog"
+      
+      - name: Handle Errors
+        if: failure()
+        run: |
+          echo "❌ Failed to create CPU monitor"
+          echo "Check that DATADOG_API_KEY and DATADOG_APP_KEY are set in GitHub Secrets"
+          exit 1
